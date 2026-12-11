@@ -1325,12 +1325,12 @@ def _post_agy_endpoint(url: str, token: str) -> dict[str, Any] | None:
 
 
 def _newest_bucket(new: dict[str, Any], old: Any) -> dict[str, Any]:
-    """Several agy sessions write; keep the later window, and in the same window the most used."""
+    """Several agy sessions write; prefer the active session's window, and within the same window the most used."""
     if not isinstance(old, dict):
         return new
     new_reset, old_reset = str(new.get("reset_time") or ""), str(old.get("reset_time") or "")
     if new_reset != old_reset:
-        return new if new_reset > old_reset else old
+        return new if new_reset else old
     return new if float(new.get("remaining_fraction", 1)) <= float(old.get("remaining_fraction", 1)) else old
 
 

@@ -480,6 +480,13 @@ class TestIslandBackend(unittest.TestCase):
             self.assertEqual(ctl.apply_agy_statusline(live, dict(saved, at=int(ref.timestamp())), ref)["source"], "live")
         self.assertIsNone(ctl.merge_agy_statusline({"quota": {}}, {}))
 
+        # Switching to an account with an earlier weekly reset_time must overwrite the stale window.
+        prev = {"at": 100, "quota": {"gemini-weekly": {"remaining_fraction": 0.76, "reset_time": "2026-12-17T05:37:04Z"}}}
+        curr = {"quota": {"gemini-weekly": {"remaining_fraction": 0.61, "reset_time": "2026-12-12T23:00:00Z"}}}
+        merged = ctl.merge_agy_statusline(curr, prev, now_epoch=200)
+        self.assertEqual(merged["quota"]["gemini-weekly"]["reset_time"], "2026-12-12T23:00:00Z")
+        self.assertAlmostEqual(merged["quota"]["gemini-weekly"]["remaining_fraction"], 0.61)
+
     def test_agy_statusline_command_prints_nothing(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             env = {**os.environ, "PLASMA_QUOTA_ISLAND_CACHE_DIR": tmpdir}
